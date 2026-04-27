@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Recibe Regalos en Vivo — 6 versiones</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    overflow: hidden;
+  }
+
+  .deck {
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+  }
+  .deck::-webkit-scrollbar { display: none; }
+  .deck { scrollbar-width: none; }
+
+  .page {
+    flex: 0 0 100vw;
+    width: 100vw;
+    height: 100vh;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    background: var(--bg);
+    color: var(--title);
+    padding: 56px 28px 28px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    position: relative;
+  }
+
+  .theme-tag {
+    position: absolute;
+    top: 16px;
+    right: 18px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--title);
+    opacity: 0.45;
+    text-transform: uppercase;
+  }
+
+  .gift {
+    width: 200px;
+    height: 220px;
+    margin-top: 8px;
+    margin-bottom: 24px;
+    flex-shrink: 0;
+  }
+  .gift svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+  .coin {
+    transform-origin: center;
+    transform-box: fill-box;
+    animation: coinFloat 2.6s ease-in-out infinite;
+    opacity: 0;
+  }
+  .coin.c1 { animation-delay: 0s; }
+  .coin.c2 { animation-delay: 0.4s; }
+  .coin.c3 { animation-delay: 0.8s; }
+  .coin.c4 { animation-delay: 1.2s; }
+  .coin.c5 { animation-delay: 1.6s; }
+  .coin.c6 { animation-delay: 2.0s; }
+
+  @keyframes coinFloat {
+    0%   { transform: translateY(0) scale(0.6); opacity: 0; }
+    15%  { opacity: 1; }
+    50%  { transform: translateY(-50px) scale(1); opacity: 1; }
+    85%  { transform: translateY(-90px) scale(0.95); opacity: 0.6; }
+    100% { transform: translateY(-110px) scale(0.8); opacity: 0; }
+  }
+
+  h1.title {
+    font-size: 30px;
+    font-weight: 800;
+    color: var(--title);
+    letter-spacing: -0.5px;
+    line-height: 1.15;
+    margin-bottom: 14px;
+  }
+
+  p.desc {
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--desc);
+    max-width: 340px;
+    margin-bottom: 22px;
+    font-weight: 400;
+  }
+
+  p.legal {
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--desc);
+    max-width: 360px;
+    margin-bottom: 28px;
+  }
+  p.legal b { color: var(--legalStrong); font-weight: 700; }
+
+  .accept-btn {
+    margin-top: auto;
+    width: 100%;
+    max-width: 360px;
+    height: 60px;
+    border: none;
+    border-radius: 999px;
+    background: var(--accent);
+    color: #ffffff;
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.15s ease, background 0.15s ease;
+    box-shadow: 0 6px 16px rgba(var(--accentShadow), 0.25);
+    font-family: inherit;
+  }
+  .accept-btn:hover { background: var(--accentDark); }
+  .accept-btn:active { transform: scale(0.98); }
+
+  .dots {
+    position: fixed;
+    left: 50%;
+    bottom: 8px;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 6px;
+    z-index: 20;
+    background: rgba(255,255,255,0.6);
+    padding: 6px 10px;
+    border-radius: 999px;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: rgba(0,0,0,0.25);
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.2s ease;
+  }
+  .dot.active { background: #161823; transform: scale(1.25); }
+
+  .nav-arrow {
+    position: fixed;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(255,255,255,0.85);
+    box-shadow: 0 4px 14px rgba(0,0,0,0.12);
+    cursor: pointer;
+    font-size: 22px;
+    font-weight: 700;
+    color: #161823;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.2s ease;
+  }
+  .nav-arrow.prev { left: 14px; }
+  .nav-arrow.next { right: 14px; }
+  .nav-arrow:disabled { opacity: 0.3; cursor: default; }
+
+  @media (hover: none) and (pointer: coarse) {
+    .nav-arrow { display: none; }
+  }
+
+  @media (max-height: 700px) {
+    .gift { width: 160px; height: 180px; margin-bottom: 16px; }
+    h1.title { font-size: 26px; }
+    p.desc, p.legal { font-size: 13px; }
+    .accept-btn { height: 54px; font-size: 16px; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="deck" id="deck">
+  <section class="page" data-idx="0" style="
+      --bg:#ffffff;
+      --title:#161823;
+      --desc:#6b6b73;
+      --legalStrong:#161823;
+      --accent:#ee1d52;
+      --accentDark:#d81a4a;
+      --accentShadow:238, 29, 82;
+      --boxBody:#f1f1f3;
+      --lid:#ffffff;
+      --lidStroke:#e6e6ea;">
+    <div class="theme-tag">01 · Rosa</div>
+
+    <div class="gift" aria-hidden="true">
+      <svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <clipPath id="coinMask0">
+            <rect x="0" y="0" width="200" height="100"/>
+            <rect x="40" y="80" width="120" height="20"/>
+          </clipPath>
+        </defs>
+
+        <rect x="32" y="100" width="136" height="100" rx="10" fill="var(--boxBody)"/>
+        <rect x="86" y="100" width="28" height="100" fill="var(--accent)"/>
+
+        <g clip-path="url(#coinMask0)">
+          <g class="coin c1"><circle cx="70" cy="95" r="11" fill="#f5b400" stroke="#d99700" stroke-width="1.5"/><text x="70" y="100" text-anchor="middle" font-size="13" font-weight="900" fill="#8a5a00" font-family="Arial, sans-serif">$</text></g>
+          <g class="coin c2"><circle cx="92" cy="95" r="11" fill="#f5b400" stroke="#d99700" stroke-width="1.5"/><text x="92" y="100" text-anchor="middle" font-size="13" font-weight="900" fill="#8a5a00" font-family="Arial, sans-serif">$</text></g>
+          <g class="coin c3"><circle cx="115" cy="95" r="11" fill="#f5b400" stroke="#d99700" stroke-width="1.5"/><text x="115" y="100" text-anchor="middle" font-size="13" font-weight="900" fill="#8a5a00" font-family="Arial, sans-serif">$</text></g>
+          <g class="coin c4"><circle cx="138" cy="95" r="11" fill="#f5b400" stroke="#d99700" stroke-width="1.5"/><text x="138" y="100" text-anchor="middle" font-size="13" font-weight="900" fill="#8a5a00" font-family="Arial, sans-serif">$</text></g>
+          <g class="coin c5"><circle cx="80" cy="95" r="10" fill="#f5b400" stroke="#d99700" stroke-width="1.5"/><text x="80" y="100" text-anchor="middle" font-size="12" font-weight="900" fill="#8a5a00" font-family="Arial, sans-serif">$</text></g>
+          <g class="coin c6"><circle cx="125" cy="95" r="10" fill="#f5b400" stroke="#d99700" stroke-width="1.5"/><text x="125" y="100" text-anchor="middle" font-size="12" font-weight="900" fill="#8a5a00" font-family="Arial, sans-serif">$</text></g>
+        </g>
+
+        <rect x="22" y="86" width="156" height="20" rx="4" fill="var(--lid)" stroke="var(--lidStroke)" stroke-width="1.5"/>
+        <rect x="86" y="86" width="28" height="20" fill="var(--accent)"/>
+
+        <path d="M100 86 C 80 58, 55 58, 60 78 C 65 93, 90 88, 100 86 Z" fill="var(--accent)"/>
+        <path d="M100 86 C 120 58, 145 58, 140 78 C 135 93, 110 88, 100 86 Z" fill="var(--accent)"/>
+        <circle cx="100" cy="84" r="5" fill="var(--accent)"/>
+      </svg>
+    </div>
+
+    <h1 class="title">Recibe Regalos en Vivo</h1>
+
+    <p class="desc">Transmite EN VIVO para comenzar a recibir Regalos de tus espectadores y obtener ingresos a través de tu contenido.</p>
+
+    <p class="legal">
+      Las cuentas elegibles deben estar en buen estado, seguir nuestras
+      <b>Normas de la Comunidad</b>, aceptar los <b>Términos de Servicio</b>,
+      la <b>Política de Privacidad</b> y la <b>Política de Recompensas</b>.
+    </p>
+
+    <button class="accept-btn" type="button">Aceptar</button>
+  </section>
+  <section class="page" data-idx="1" style="
+      --bg:#eaf3ff;
+      --title:#0b2a4a;
+      --desc:#4a6b8a;
+      --legalStrong:#0b2a4a;
+      --accent:#1d6bee;
+      --accentDark:#1856c4;
+      --accentShadow:29, 107, 238;
+      --boxBody:#ffffff;
+      --lid:#ffffff;
+      --lidStroke:#cfe0f5;">
+    <div class="theme-tag">02 · Azul</div>
+
+    <div class="gift" aria-hidden="true">
+      <svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <clipPath id="coinMask1">
+            <rect x="0" y="0" width="200" height="100"/>
+            <rect x="40" y="80" width="120" height="20"/>
+          </clipPath>
+        </defs>
+
+        <rect x="32" y="100" width="136" height="100" rx="10" fill="var(--boxBody)"/>
+        <rect x="86" y="100" width="28" height="100" fill="var(--accent)"/>
+
+        <g clip-path="url(#coinMask1)">
+          <g class="coin c1"><circle cx="70" cy="95" r="11" fill="#f5b400" stroke="#d99700" stroke-width="1.5"/><text x="70" y="100" text-anchor="middle" font-size="13" font-weight="900" fill="#8a5a00" font-family="Arial, sans-serif">$</text></g>
+          <g class="coin c2"><circle cx="92" cy="95" r="11" fill="#f5b400" stroke="#d99700" stroke-width="1.5"/><text x="92" y="100" text-anchor="middle" font-size="13" font-weight="900" fill="#8a5a00" font-family="Arial, sans-serif">$</text></g>
+          <g class="coin c3"><circle cx="115" cy="95" r="11" fill="#f5b400" stroke="#d99700" stroke-width="1.5"/><text x="115" y="100" text-anchor="middle" font-size="13" font-weight="900" fill="#8a5a00" font-family="Arial, sans-serif">$</text></g>
+          <g class="coin c4"><circle cx="138" cy="95" r="11" fill="#f5b400" stroke="#d99700" stroke-width="1.5"/><text x="138" y="100" text-anchor="middle" font-size="13" font-weight="900" fill="#8a5a00" font-family="Arial, sans-serif">$</text></g>
+          <g class="coin c5"><circle cx="80" cy="95" r="10" fill="#f5b400" stroke="#d99700" stroke-width="1.5"/><text x="80" y="100" text-anchor="middle" font-size="12" font-weight="900" fill="#8a5a00" font-family="Arial, sans-serif">$</text></g>
+          <g class="coin c6"><circle cx="125" cy="95" r="10" fill="#f5b400" stroke="#d99700" stroke-width="1.5"/><text x="125" y="100" text-anchor="middle" font-size="12" font-weight="900" fill="#8a5a00" font-family="Arial, sans-serif">$</text></g>
+        </g>
+
+        <rect x="22" y="86" width="156" height="20" rx="4" fill="var(--lid)" stroke="var(--lidStroke)" stroke-width="1.5"/>
+        <rect x="86" y="86" width="28" height="20" fill="var(--accent)"/>
+
+        <path d="M100 86 C 80 58, 55 58, 60 78 C 65 93, 90 88, 100 86 Z" fill="var(--accent)"/>
+        <path d="M100 86 C 120 58, 145 58, 140 78 C 135 93, 110 88, 100 86 Z" fill="var(--accent)"/>
+        <circle cx="100" cy="84" r="5" fill="var(--accent)"/>
+      </svg>
+    </div>
+
+    <h1 class="title">Recibe Regalos en Vivo</h1>
+
+    <p class="desc">Transmite EN VIVO para comenzar a recibir Regalos de tus espectadores y obtener ingresos a través de tu contenido.</p>
+
+    <p class="legal">
+      Las cuentas elegibles deben estar en buen estado, seguir nuestras
+      <b>Normas de la Comunidad</b>, aceptar los <b>Términos de Servicio</b>,
+      la <b>Política de Privacidad</b> y la <b>Política de Recompensas</b>.
+    </p>
+
+    <button class="accept-btn" type="button">Aceptar</button>
+  </section>
+  <section class="page" data-idx="2" style="
+      --bg:#e8faec;
+      --title:#0c3d20;
+      --desc:#447a5b;
+      --legalStrong:#0c3d20;
+      --accent:#1dbf67;
+      --accentDark:#179c54;
+      --accentShadow:29, 191, 103;
+      --boxBody:#ffffff;
+      --lid:#ffffff;
+      --lidStroke:#cdebd6;">
+    <div class="theme-tag">03 · Verde</div>
+
+    <div class="gift" aria-hidden="true">
+      <svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <clipPath id="coinMask2">
+            <rect x="0" y="0" width="200" height="100"/>
+            <rect x="40" y="80" width="120" height="20"/>
+          </clipPath>
+        </defs>
+
+        <rect x="32" y="100" width="136" height="100" rx="10" fill="var(--boxBody)"/>
+        <rect x="86" y="100" width="28" height="100" fill="var(--accent)"/>
+
+        <g clip-path="url(#coinMask2)">
+          <g class="coin c1"><circle cx="70" cy="95" r="11" fill="#f5b400" stroke="#d99700" stroke-width="1.5"/><text x="70" y="100" text-anchor="middle" font-size="13" font-weight="900" fill="#8a5a00" font-family="Arial, sans-serif">$</text></g>
+          <g class="coin c2"><circle cx="92" cy="95" r="11" fill="#f5b400" stroke="#d99700" stroke-width="1.5"/><text x="92" y="100" text-anchor="middle" font-size="13" font-weight="900" fill="#8a5a00" font-family="Arial, sans-serif">$</text></g>
+          <g class="coin c3"><circle cx="115" cy="95" r="11" fill="#f5b400" stroke="#d99700" stroke-width="1.5"/><text x="115" y="100" text-anchor="middle" font-size="13" font-weight="900" fill="#8a5a00" font-family="Arial, sans-serif">$</text></g>
+          <g class="coin c4"><circle cx="138" cy="95" r="11" fill="#f5b400" stroke="#d99700" stroke-width="1.5"/><text x="138" y="100" text-anchor="middle" font-size="13" font-weight="900" fill="#8a5a00" font-family="Arial, sans-serif">$</text></g>
+          <g class="coin c5"><circle cx="80" cy="95" r="10" fill="#f5b400" stroke="#d99700" stroke-width="1.5"/><text x="80" y="100" text-anchor="middle" font-size="12" font-weight="900" fill="#8a5a00" font-family="Arial, sans-serif">$</text></g>
+          <g class="coin c6"><circle cx="125" cy="95" r="10" fill="#f5b400" stroke="#d99700" stroke-width="1.5"/><text x="125" y="100" text-anchor="middle" font-size="12" font-weight="900" fill="#8a5a00" font-family="Arial, sans-serif">$</text></g>
+        </g>
+
+        <rect x="22" y="86" width="156" height="20" rx="4" fill="var(--lid)" stroke="var(--lidStroke)" stroke-width="1.5"/>
+        <rect x="86" y="86" width="28" height="20" fill="var(--accent)"/>
+
+        <path d="M100 86 C 80 58, 55 58, 60 78 C 65 93, 90 88, 100 86 Z" fill="var(--accent)"/>
+        <path d="M100 86 C 120 58, 145 58, 140 78 C 135 93, 110 88, 100 86 Z" fill="var(--accent)"/>
+        <circle cx="100" cy="84" r="5" fill="var(--accent)"/>
+      </svg>
+    </div>
+
+    <h1 class="title">Recibe Regalos en Vivo</h1>
+
+    <p class="desc">Transmite EN VIVO para comenzar a recibir Regalos de tus espectadores y obtener ingresos a través de tu contenido.</p>
+
+    <p class="legal">
+      Las cuentas elegibles deben estar en buen estado, seguir nuestras
+      <b>Normas de la Comunidad</b>, aceptar los <b>Términos de Servicio</b>,
+      la <b>Política de Privacidad</b> y la <b>Política de Recompensas</b>.
+    </p>
+
+    <button class="accept-btn" type="button">Aceptar</button>
+  </section>
+  <section class="page" data-idx="3" style="
+      --bg:#f3edff;
+      --title:#2a1359;
+      --desc:#6a548f;
+      --legalStrong:#2a1359;
+      --accent:#7b2cff;
+      --accentDark:#6620db;
+      --accentShadow:123, 44, 255;
+      --boxBody:#ffffff;
+      --lid:#ffffff;
+      --lidStroke:#ddcef5;">
+    <div class="theme-tag">04 · Morado</div>
+
+    <div class="gift" aria-hidden="true">
+      <svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <clipPath id="coinMask3">
+            <rect x="0" y="0" width="200" height="100"/>
+            <rect x="40" y="80" width="120" height="20"/>
+          </clipPath>
+        </defs>
+
+        <rect x="32" y="100" width="136" height="100" rx="10" fill="var(--boxBody)"/>
+        <rect x="86" y="100" width="28" height="100" fill="var(--accent)"/>
+
+        <g clip-path="url(#coinMask3)">
+          <g class="coin c1"><circle cx="70" cy="95" r="11" fill="#f5b400" stroke="#d99700" stroke-width="1.5"/><text x="70" y="100" text-anchor="middle" font-size="13" font-weight="900" fill="#8a5a00" font-family="Arial, sans-serif">$</text></g>
+          <g class="coin c2"><circle cx="92" cy="95" r="11" fill="#f5b400" stroke="#d99700" stroke-width="1.5"/><text x="92" y="100" text-anchor="middle" font-size="13" font-weight="900" fill="#8a5a00" font-family="Arial, sans-serif">$</text></g>
+          <g class="coin c3"><circle cx="115" cy="95" r="11" fill="#f5b400" stroke="#d99700" stroke-width="1.5"/><text x="115" y="100" text-anchor="middle" font-size="13" font-weight="900" fill="#8a5a00" font-family="Arial, sans-serif">$</text></g>
+          <g class="coin c4"><circle cx="138" cy="95" r="11" fill="#f5b400" stroke="#d99700" stroke-width="1.5"/><text x="138" y="100" text-anchor="middle" font-size="13" font-weight="900" fill="#8a5a00" font-family="Arial, sans-serif">$</text></g>
+          <g class="coin c5"><circle cx="80" cy="95" r="10" fill="#f5b400" stroke="#d99700" stroke-width="1.5"/><text x="80" y="100" text-anchor="middle" font-size="12" font-weight="900" fill="#8a5a00" font-family="Arial, sans-serif">$</text></g>
+          <g class="coin c6"><circle cx="125" cy="95" r="10" fill="#f5b400" stroke="#d99700" stroke-width="1.5"/><text x="125" y="100" text-anchor="middle" font-size="12" font-weight="900" fill="#8a5a00" font-family="Arial, sans-serif">$</text></g>
+        </g>
+
+        <rect x="22" y="86" width="156" height="20" rx="4" fill="var(--lid)" stroke="var(--lidStroke)" stroke-width="1.5"/>
+        <rect x="86" y="86" width="28" height="20" fill="var(--accent)"/>
+
+        <path d="M100 86 C 80 58, 55 58, 60 78 C 65 93, 90 88, 100 86 Z" fill="var(--accent)"/>
+        <path d="M100 86 C 120 58, 145 58, 140 78 C 135 93, 110 88, 100 86 Z" fill="var(--accent)"/>
+        <circle cx="100" cy="84" r="5" fill="var(--accent)"/>
+      </svg>
+    </div>
+
+    <h1 class="title">Recibe Regalos en Vivo</h1>
+
+    <p class="desc">Transmite EN VIVO para comenzar a recibir Regalos de tus espectadores y obtener ingresos a través de tu contenido.</p>
+
+    <p class="legal">
+      Las cuentas elegibles deben estar en buen estado, seguir nuestras
+      <b>Normas de la Comunidad</b>, aceptar los <b>Términos de Servicio</b>,
+      la <b>Política de Privacidad</b> y la <b>Política de Recompensas</b>.
+    </p>
+
+    <button class="accept-btn" type="button">Aceptar</button>
+  </section>
+  <section class="page" data-idx="4" style="
+      --bg:#fff1e6;
+      --title:#4a2208;
+      --desc:#94614a;
+      --legalStrong:#4a2208;
+      --accent:#ff7a1a;
+      --accentDark:#e2630a;
+      --accentShadow:255, 122, 26;
+      --boxBody:#ffffff;
+      --lid:#ffffff;
+      --lidStroke:#f5d6bc;">
+    <div class="theme-tag">05 · Naranja</div>
+
+    <div class="gift" aria-hidden="true">
+      <svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <clipPath id="coinMask4">
+            <rect x="0" y="0" width="200" height="100"/>
+            <rect x="40" y="80" width="120" height="20"/>
+          </clipPath>
+        </defs>
+
+        <rect x="32" y="100" width="136" height="100" rx="10" fill="var(--boxBody)"/>
+        <rect x="86" y="100" width="28" height="100" fill="var(--accent)"/>
+
+        <g clip-path="url(#coinMask4)">
+          <g class="coin c1"><circle cx="70" cy="95" r="11" fill="#f5b400" stroke="#d99700" stroke-width="1.5"/><text x="70" y="100" text-anchor="middle" font-size="13" font-weight="900" fill="#8a5a00" font-family="Arial, sans-serif">$</text></g>
+          <g class="coin c2"><circle cx="92" cy="95" r="11" fill="#f5b400" stroke="#d99700" stroke-width="1.5"/><text x="92" y="100" text-anchor="middle" font-size="13" font-weight="900" fill="#8a5a00" font-family="Arial, sans-serif">$</text></g>
+          <g class="coin c3"><circle cx="115" cy="95" r="11" fill="#f5b400" stroke="#d99700" stroke-width="1.5"/><text x="115" y="100" text-anchor="middle" font-size="13" font-weight="900" fill="#8a5a00" font-family="Arial, sans-serif">$</text></g>
+          <g class="coin c4"><circle cx="138" cy="95" r="11" fill="#f5b400" stroke="#d99700" stroke-width="1.5"/><text x="138" y="100" text-anchor="middle" font-size="13" font-weight="900" fill="#8a5a00" font-family="Arial, sans-serif">$</text></g>
+          <g class="coin c5"><circle cx="80" cy="95" r="10" fill="#f5b400" stroke="#d99700" stroke-width="1.5"/><text x="80" y="100" text-anchor="middle" font-size="12" font-weight="900" fill="#8a5a00" font-family="Arial, sans-serif">$</text></g>
+          <g class="coin c6"><circle cx="125" cy="95" r="10" fill="#f5b400" stroke="#d99700" stroke-width="1.5"/><text x="125" y="100" text-anchor="middle" font-size="12" font-weight="900" fill="#8a5a00" font-family="Arial, sans-serif">$</text></g>
+        </g>
+
+        <rect x="22" y="86" width="156" height="20" rx="4" fill="var(--lid)" stroke="var(--lidStroke)" stroke-width="1.5"/>
+        <rect x="86" y="86" width="28" height="20" fill="var(--accent)"/>
+
+        <path d="M100 86 C 80 58, 55 58, 60 78 C 65 93, 90 88, 100 86 Z" fill="var(--accent)"/>
+        <path d="M100 86 C 120 58, 145 58, 140 78 C 135 93, 110 88, 100 86 Z" fill="var(--accent)"/>
+        <circle cx="100" cy="84" r="5" fill="var(--accent)"/>
+      </svg>
+    </div>
+
+    <h1 class="title">Recibe Regalos en Vivo</h1>
+
+    <p class="desc">Transmite EN VIVO para comenzar a recibir Regalos de tus espectadores y obtener ingresos a través de tu contenido.</p>
+
+    <p class="legal">
+      Las cuentas elegibles deben estar en buen estado, seguir nuestras
+      <b>Normas de la Comunidad</b>, aceptar los <b>Términos de Servicio</b>,
+      la <b>Política de Privacidad</b> y la <b>Política de Recompensas</b>.
+    </p>
+
+    <button class="accept-btn" type="button">Aceptar</button>
+  </section>
+  <section class="page" data-idx="5" style="
+      --bg:#0f1115;
+      --title:#ffffff;
+      --desc:#9097a3;
+      --legalStrong:#ffffff;
+      --accent:#ff4fa3;
+      --accentDark:#e23d8c;
+      --accentShadow:255, 79, 163;
+      --boxBody:#1c1f26;
+      --lid:#1c1f26;
+      --lidStroke:#2a2e38;">
+    <div class="theme-tag">06 · Oscuro</div>
+
+    <div class="gift" aria-hidden="true">
+      <svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <clipPath id="coinMask5">
+            <rect x="0" y="0" width="200" height="100"/>
+            <rect x="40" y="80" width="120" height="20"/>
+          </clipPath>
+        </defs>
+
+        <rect x="32" y="100" width="136" height="100" rx="10" fill="var(--boxBody)"/>
+        <rect x="86" y="100" width="28" height="100" fill="var(--accent)"/>
+
+        <g clip-path="url(#coinMask5)">
+          <g class="coin c1"><circle cx="70" cy="95" r="11" fill="#f5b400" stroke="#d99700" stroke-width="1.5"/><text x="70" y="100" text-anchor="middle" font-size="13" font-weight="900" fill="#8a5a00" font-family="Arial, sans-serif">$</text></g>
+          <g class="coin c2"><circle cx="92" cy="95" r="11" fill="#f5b400" stroke="#d99700" stroke-width="1.5"/><text x="92" y="100" text-anchor="middle" font-size="13" font-weight="900" fill="#8a5a00" font-family="Arial, sans-serif">$</text></g>
+          <g class="coin c3"><circle cx="115" cy="95" r="11" fill="#f5b400" stroke="#d99700" stroke-width="1.5"/><text x="115" y="100" text-anchor="middle" font-size="13" font-weight="900" fill="#8a5a00" font-family="Arial, sans-serif">$</text></g>
+          <g class="coin c4"><circle cx="138" cy="95" r="11" fill="#f5b400" stroke="#d99700" stroke-width="1.5"/><text x="138" y="100" text-anchor="middle" font-size="13" font-weight="900" fill="#8a5a00" font-family="Arial, sans-serif">$</text></g>
+          <g class="coin c5"><circle cx="80" cy="95" r="10" fill="#f5b400" stroke="#d99700" stroke-width="1.5"/><text x="80" y="100" text-anchor="middle" font-size="12" font-weight="900" fill="#8a5a00" font-family="Arial, sans-serif">$</text></g>
+          <g class="coin c6"><circle cx="125" cy="95" r="10" fill="#f5b400" stroke="#d99700" stroke-width="1.5"/><text x="125" y="100" text-anchor="middle" font-size="12" font-weight="900" fill="#8a5a00" font-family="Arial, sans-serif">$</text></g>
+        </g>
+
+        <rect x="22" y="86" width="156" height="20" rx="4" fill="var(--lid)" stroke="var(--lidStroke)" stroke-width="1.5"/>
+        <rect x="86" y="86" width="28" height="20" fill="var(--accent)"/>
+
+        <path d="M100 86 C 80 58, 55 58, 60 78 C 65 93, 90 88, 100 86 Z" fill="var(--accent)"/>
+        <path d="M100 86 C 120 58, 145 58, 140 78 C 135 93, 110 88, 100 86 Z" fill="var(--accent)"/>
+        <circle cx="100" cy="84" r="5" fill="var(--accent)"/>
+      </svg>
+    </div>
+
+    <h1 class="title">Recibe Regalos en Vivo</h1>
+
+    <p class="desc">Transmite EN VIVO para comenzar a recibir Regalos de tus espectadores y obtener ingresos a través de tu contenido.</p>
+
+    <p class="legal">
+      Las cuentas elegibles deben estar en buen estado, seguir nuestras
+      <b>Normas de la Comunidad</b>, aceptar los <b>Términos de Servicio</b>,
+      la <b>Política de Privacidad</b> y la <b>Política de Recompensas</b>.
+    </p>
+
+    <button class="accept-btn" type="button">Aceptar</button>
+  </section>
+  </div>
+
+  <button class="nav-arrow prev" id="prev" aria-label="Anterior">‹</button>
+  <button class="nav-arrow next" id="next" aria-label="Siguiente">›</button>
+
+  <div class="dots" id="dots"><button class="dot" data-idx="0" aria-label="Ir a página 1"></button><button class="dot" data-idx="1" aria-label="Ir a página 2"></button><button class="dot" data-idx="2" aria-label="Ir a página 3"></button><button class="dot" data-idx="3" aria-label="Ir a página 4"></button><button class="dot" data-idx="4" aria-label="Ir a página 5"></button><button class="dot" data-idx="5" aria-label="Ir a página 6"></button></div>
+
+<script>
+  const deck   = document.getElementById('deck');
+  const dots   = [...document.querySelectorAll('.dot')];
+  const prev   = document.getElementById('prev');
+  const next   = document.getElementById('next');
+  const total  = dots.length;
+  let current  = 0;
+
+  function goTo(i) {
+    current = Math.max(0, Math.min(total - 1, i));
+    deck.scrollTo({ left: current * window.innerWidth, behavior: 'smooth' });
+    updateUI();
+  }
+
+  function updateUI() {
+    dots.forEach((d, i) => d.classList.toggle('active', i === current));
+    prev.disabled = current === 0;
+    next.disabled = current === total - 1;
+  }
+
+  let scrollTimer;
+  deck.addEventListener('scroll', () => {
+    clearTimeout(scrollTimer);
+    scrollTimer = setTimeout(() => {
+      current = Math.round(deck.scrollLeft / window.innerWidth);
+      updateUI();
+    }, 80);
+  });
+
+  dots.forEach((d, i) => d.addEventListener('click', () => goTo(i)));
+  prev.addEventListener('click', () => goTo(current - 1));
+  next.addEventListener('click', () => goTo(current + 1));
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') goTo(current + 1);
+    if (e.key === 'ArrowLeft')  goTo(current - 1);
+  });
+
+  window.addEventListener('resize', () => {
+    deck.scrollTo({ left: current * window.innerWidth, behavior: 'auto' });
+  });
+
+  updateUI();
+</script>
+</body>
+</html>
